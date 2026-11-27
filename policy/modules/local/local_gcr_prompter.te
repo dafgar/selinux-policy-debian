@@ -42,3 +42,25 @@ local_plasma_services_dbus_chat(gcr_prompter_t)
 
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(gcr_prompter_t)
+
+gen_require(`
+	type bin_t;
+	type selinux_config_t;
+	type syslogd_runtime_t;
+	type user_home_t;
+	type xdg_data_t;
+')
+
+# Noise only: the dialog works without any of these.
+# glib logging to journald; the messages are simply not delivered.
+dontaudit gcr_prompter_t syslogd_runtime_t:dir search;
+
+# Fontconfig and GTK probing legacy ~/.fontconfig and ~/.themes.
+dontaudit gcr_prompter_t user_home_t:dir search;
+
+# GTK icon and app-info lookup under ~/.local/share.
+dontaudit gcr_prompter_t xdg_data_t:dir read;
+
+# PATH probing and libselinux is_selinux_enabled()-style probe.
+dontaudit gcr_prompter_t bin_t:dir search;
+dontaudit gcr_prompter_t selinux_config_t:dir search;
