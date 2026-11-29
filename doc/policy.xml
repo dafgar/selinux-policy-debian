@@ -72957,6 +72957,17 @@ User role prefix that owns the session's Wayland socket.
 </summary>
 </param>
 </interface>
+<interface name="local_kdeconnect_dbus_chat" lineno="163">
+<summary>
+Send and receive D-Bus messages with KDE Connect, e.g. a KIO worker
+asking for the SFTP mount point of a paired device.
+</summary>
+<param name="domain">
+<summary>
+Domain allowed to exchange D-Bus messages with KDE Connect.
+</summary>
+</param>
+</interface>
 <tunable name="local_kdeconnect_use_bluetooth" dftval="true">
 <desc>
 <p>
