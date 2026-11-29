@@ -94,7 +94,7 @@ gen_require(`
 	type xdg_config_t;
 	type xdg_data_t;
 ')
-dontaudit xdg_desktop_portal_kde_t { xdg_config_t xdg_data_t kde_xdg_config_t }:file write;
+dontaudit xdg_desktop_portal_kde_t { xdg_config_t xdg_data_t kde_xdg_config_t }:file { write create };
 dontaudit xdg_desktop_portal_kde_t { xdg_config_t xdg_data_t }:dir write;
 
 # Directory scans and helper probes while enumerating Solid/KIO.
