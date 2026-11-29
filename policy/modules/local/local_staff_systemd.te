@@ -6,6 +6,7 @@ gen_require(`
 	type staff_systemd_t;
 	type staff_t;
 	type staff_wm_t;
+	type sysadm_t;
 	type systemd_user_runtime_notify_t;
 	type unlabeled_t;
 ')
@@ -96,6 +97,12 @@ dontaudit staff_systemd_t unlabeled_t:filesystem getattr;
 # as kworker/R-rcu_gp. Keep this kernel-thread procfs metadata noise hidden.
 dontaudit staff_systemd_t kernel_t:dir search;
 dontaudit staff_systemd_t kernel_t:file { getattr ioctl open read };
+
+# After the user elevates to sysadm_r, the user systemd instance reads the
+# process name of the elevated processes in its session scope; purely
+# cosmetic, so do not widen staff_systemd_t over sysadm_t.
+dontaudit staff_systemd_t sysadm_t:dir search;
+dontaudit staff_systemd_t sysadm_t:file { getattr ioctl open read };
 
 # The user systemd instance also accounts for user processes and may inspect
 # sudo-managed processes via /proc.

@@ -74920,6 +74920,11 @@ Local override module with no exported interfaces.
 Local override module with no exported interfaces.
 </summary>
 </module>
+<module name="local_sysadm" filename="policy/modules/local/local_sysadm.if">
+<summary>
+Local sysadm_t adjustments.
+</summary>
+</module>
 <module name="local_syslogd" filename="policy/modules/local/local_syslogd.if">
 <summary>
 Local override module with no exported interfaces.

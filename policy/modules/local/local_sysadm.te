@@ -1,0 +1,12 @@
+policy_module(local_sysadm)
+
+gen_require(`
+	type staff_t;
+	type sysadm_t;
+')
+
+# Midnight Commander run under sysadm_r (sudo) probes the user's X display and
+# makes memory executable; it works without either, so keep both quiet rather
+# than granting them to sysadm_t.
+dontaudit sysadm_t staff_t:unix_stream_socket connectto;
+dontaudit sysadm_t self:process execmem;
