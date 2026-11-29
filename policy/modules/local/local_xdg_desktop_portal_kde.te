@@ -26,6 +26,11 @@ xdg_config_content(xdg_desktop_portal_kde_xdg_config_t)
 type xdg_desktop_portal_kde_xdg_data_t;
 xdg_data_content(xdg_desktop_portal_kde_xdg_data_t)
 
+# Anonymous (O_TMPFILE) and socket files KIO creates in the user runtime dir
+# when it starts a KIO worker for the file chooser.
+type xdg_desktop_portal_kde_runtime_t;
+userdom_user_runtime_content(xdg_desktop_portal_kde_runtime_t)
+
 ## <desc>
 ## <p>
 ## Allow xdg-desktop-portal-kde to make its stack/heap memory executable
@@ -102,3 +107,14 @@ userdom_dontaudit_list_user_home_dirs(xdg_desktop_portal_kde_t)
 
 # fontconfig cache lookup under ~/.fontconfig.
 userdom_search_user_home_content(xdg_desktop_portal_kde_t)
+
+# KIO worker setup: temp/socket files in the user runtime dir.
+manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_runtime_t, xdg_desktop_portal_kde_runtime_t)
+manage_sock_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_runtime_t, xdg_desktop_portal_kde_runtime_t)
+userdom_user_runtime_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_runtime_t, { file sock_file })
+
+# Qt D-Bus machine-id lookup (/var/lib/dbus/machine-id) in the KIO worker.
+dbus_read_lib_files(xdg_desktop_portal_kde_t)
+
+# Live directory view in the chooser (KDirWatch on the shown directory).
+xdg_watch_downloads_dirs(xdg_desktop_portal_kde_t)
