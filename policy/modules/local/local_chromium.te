@@ -104,6 +104,9 @@ local_plasma_services_dbus_chat(chromium_t)
 # desktop portal.
 local_xdg_desktop_portal_dbus_chat(chromium_t)
 
+# os_crypt password-store detection and Safe Storage key lookup via KWallet.
+local_kwalletd_dbus_chat(chromium_t)
+
 # GSettings/dconf shared-memory change flag in the user runtime dir.
 local_gnome_dconf_runtime_client(chromium_t)
 
