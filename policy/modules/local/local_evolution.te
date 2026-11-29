@@ -1,1 +1,14 @@
 policy_module(local_evolution)
+
+gen_require(`
+	type evolution_server_t;
+')
+
+# Evolution Data Server (source registry, address book and calendar factories)
+# reads dconf for GSettings.
+local_gnome_dconf_runtime_client(evolution_server_t)
+
+# TEMPORARY: these helpers only recently moved out of staff_t, and the base
+# evolution_server_t rules predate the current Debian layout. Run permissive
+# for one round to collect its denial set, then fix the rules and remove this.
+permissive evolution_server_t;

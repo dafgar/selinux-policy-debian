@@ -1,1 +1,5 @@
-
+# Evolution Data Server helpers installed at the top of /usr/libexec; the base
+# module only labels /usr/libexec/evolution-data-server*.
+/usr/libexec/evolution-source-registry			--	gen_context(system_u:object_r:evolution_server_exec_t,s0)
+/usr/libexec/evolution-addressbook-factory(-subprocess)?	--	gen_context(system_u:object_r:evolution_server_exec_t,s0)
+/usr/libexec/evolution-calendar-factory(-subprocess)?	--	gen_context(system_u:object_r:evolution_server_exec_t,s0)
