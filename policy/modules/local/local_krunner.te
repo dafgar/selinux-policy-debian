@@ -33,6 +33,9 @@ local_kde_session_peer(krunner_t)
 # Places runner: Solid/KIO mount list changes.
 allow krunner_t mount_runtime_t:dir watch;
 
+# GIO mount and volume lookups for runner results go to gvfsd.
+local_gvfs_dbus_chat(staff, krunner_t)
+
 # KConfig and KSycoca (service cache) invalidation watches.
 xdg_watch_config_dirs(krunner_t)
 xdg_watch_config_files(krunner_t)
