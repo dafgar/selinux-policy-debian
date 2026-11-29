@@ -7,8 +7,13 @@ gen_require(`
 	type khelpcenter_t;
 	type krb5_keytab_t;
 	type mnemosyne_t;
+	type mtrr_device_t;
 	type nsfs_t;
 	type plasmashell_t;
+	type proc_kcore_t;
+	type proc_kmsg_t;
+	type proc_psi_t;
+	type sysctl_irq_t;
 	type staff_dbusd_t;
 	type staff_git_t;
 	type staff_pipewire_t;
@@ -257,6 +262,13 @@ dontaudit staff_t tmp_t:dir watch;
 
 # konsole watches ~/.ssh/config for user-session convenience, not core SSH use.
 dontaudit staff_t ssh_home_t:file watch;
+
+# Midnight Commander stats every /proc entry while browsing it and makes
+# memory executable; neither is needed, so keep both quiet rather than
+# granting execmem to all of staff_t.
+dontaudit staff_t self:process execmem;
+dontaudit staff_t { proc_kcore_t proc_kmsg_t mtrr_device_t }:file getattr;
+dontaudit staff_t { proc_psi_t sysctl_irq_t }:dir getattr;
 
 local_dbus_read_user_activation_services(staff_dbusd_t)
 

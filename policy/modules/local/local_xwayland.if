@@ -199,6 +199,7 @@ interface(`local_xwayland_listen_socket',`
 		type $1_xwayland_t;
 	')
 
+	allow $1_xwayland_t $2:fd use;
 	allow $1_xwayland_t $2:unix_stream_socket { accept getopt shutdown read write };
 ')
 

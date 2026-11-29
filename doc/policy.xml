@@ -75869,7 +75869,7 @@ Domain owning the listening socket.
 </summary>
 </param>
 </interface>
-<interface name="local_xwayland_use_fd" lineno="222">
+<interface name="local_xwayland_use_fd" lineno="223">
 <summary>
 Allow a domain to use file descriptors owned by the role Xwayland,
 such as the DRI3 render-node fd (/dev/dri/renderD128) Xwayland hands
