@@ -73365,7 +73365,19 @@ User role prefix that owns the session resources.
 </summary>
 </param>
 </interface>
-<interface name="local_krunner_wayland_connect" lineno="63">
+<interface name="local_krunner_systemd_manage" lineno="66">
+<summary>
+Allow KRunner to start applications as transient units of the role
+user systemd manager (StartTransientUnit) and to talk to it over
+D-Bus.
+</summary>
+<param name="role_prefix">
+<summary>
+User role prefix that owns the user systemd domain.
+</summary>
+</param>
+</interface>
+<interface name="local_krunner_wayland_connect" lineno="87">
 <summary>
 Allow KRunner to connect to a role Wayland socket.
 </summary>
@@ -73375,7 +73387,7 @@ User role prefix that owns the Wayland socket.
 </summary>
 </param>
 </interface>
-<interface name="local_krunner_dbus_chat" lineno="81">
+<interface name="local_krunner_dbus_chat" lineno="105">
 <summary>
 Send and receive D-Bus messages with KRunner.
 </summary>
@@ -73385,7 +73397,7 @@ Domain allowed to exchange D-Bus messages.
 </summary>
 </param>
 </interface>
-<interface name="local_krunner_systemd_inherit" lineno="102">
+<interface name="local_krunner_systemd_inherit" lineno="126">
 <summary>
 Allow a user systemd instance to launch KRunner with the usual
 inherited-exec process bits.

@@ -48,6 +48,30 @@ interface(`local_krunner_role',`
 	local_krunner_wayland_connect($1)
 	local_krunner_dbus_chat($1_t)
 	local_krunner_systemd_inherit($1)
+	local_krunner_systemd_manage($1)
+')
+
+########################################
+## <summary>
+##	Allow KRunner to start applications as transient units of the role
+##	user systemd manager (StartTransientUnit) and to talk to it over
+##	D-Bus.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	User role prefix that owns the user systemd domain.
+##	</summary>
+## </param>
+#
+interface(`local_krunner_systemd_manage',`
+	gen_require(`
+		type krunner_t, $1_systemd_t;
+		class system status;
+	')
+
+	systemd_user_manager_dbus_chat($1, krunner_t)
+	systemd_user_manager_system_start($1, krunner_t)
+	allow krunner_t $1_systemd_t:system status;
 ')
 
 ########################################
