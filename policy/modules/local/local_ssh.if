@@ -19,3 +19,33 @@ interface(`local_ssh_shm',`
 
 	allow $1 ssh_t:shm rw_shm_perms;
 ')
+
+########################################
+## <summary>
+##	Allow a role to transition into the ssh-add domain.
+## </summary>
+## <param name="source_domain">
+##	<summary>
+##	Domain allowed to execute and transition to ssh-add.
+##	</summary>
+## </param>
+## <param name="role">
+##	<summary>
+##	Role allowed access to the ssh-add domain.
+##	</summary>
+## </param>
+#
+interface(`ssh_add_role',`
+	gen_require(`
+		type ssh_add_t, ssh_add_exec_t;
+		role $2;
+	')
+
+	role $2 types ssh_add_t;
+	domtrans_pattern($1, ssh_add_exec_t, ssh_add_t)
+
+	allow $1 ssh_add_t:process { ptrace signal_perms };
+	ps_process_pattern($1, ssh_add_t)
+
+	allow ssh_add_t $1:process sigchld;
+')

@@ -1,0 +1,6 @@
+/usr/bin/ssh-add		--	gen_context(system_u:object_r:ssh_add_exec_t,s0)
+
+# Private keys; the .pub entry is listed later so it wins for public keys and
+# certificates (id_*-cert.pub), which stay ssh_home_t.
+HOME_DIR/\.ssh/id_[^/]*			gen_context(system_u:object_r:ssh_private_key_t,s0)
+HOME_DIR/\.ssh/id_[^/]*\.pub		gen_context(system_u:object_r:ssh_home_t,s0)

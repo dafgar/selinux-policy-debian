@@ -204,6 +204,10 @@ local_safeeyes_role(staff)
 spectacle_role(staff_application_exec_domain, staff_r)
 
 local_ssh_shm(staff_xwayland_t)
+# Private keys (~/.ssh/id_*) are not readable by staff_t: ssh-add and
+# ssh-keygen run in their own domains.
+ssh_add_role(staff_application_exec_domain, staff_r)
+ssh_run_keygen(staff_t, staff_r)
 
 systemsettings_role(staff_application_exec_domain, staff_r)
 qtwebengine_role(systemsettings_t, staff_r)

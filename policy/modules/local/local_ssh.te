@@ -1,9 +1,80 @@
 policy_module(local_ssh)
 
+attribute_role ssh_add_roles;
+
+# Private keys (~/.ssh/id_*, not *.pub) get their own type so that staff_t and
+# the apps that share it cannot read them. Only the ssh client, ssh-add and
+# ssh-keygen get access; the agents receive keys over their socket and never
+# open key files. Deliberately not userdom_user_home_content(): that would put
+# the type under user_home_content_type, which generic home-content read
+# interfaces target.
+type ssh_private_key_t;
+files_type(ssh_private_key_t)
+
+# ssh-add loads keys into the agent. It is the only way a user session reads
+# a private key file directly.
+type ssh_add_t;
+type ssh_add_exec_t;
+userdom_user_application_domain(ssh_add_t, ssh_add_exec_t)
+role ssh_add_roles types ssh_add_t;
+
 gen_require(`
+	attribute ssh_agent_type;
+	type ssh_agent_tmp_t;
+	type ssh_home_t;
+	type ssh_keygen_t;
 	type ssh_t;
+	type user_home_t;
 	type user_tmp_t;
 ')
+
+allow ssh_private_key_t user_home_t:filesystem associate;
+
+# The ssh client reads the key it authenticates with.
+read_files_pattern(ssh_t, ssh_home_t, ssh_private_key_t)
+read_lnk_files_pattern(ssh_t, ssh_home_t, ssh_private_key_t)
+
+# ssh-add: read the key (and any certificate or other file under ~/.ssh) and
+# hand it to the agent over its socket.
+allow ssh_add_t ssh_home_t:dir list_dir_perms;
+read_files_pattern(ssh_add_t, ssh_home_t, { ssh_home_t ssh_private_key_t })
+read_lnk_files_pattern(ssh_add_t, ssh_home_t, { ssh_home_t ssh_private_key_t })
+stream_connect_pattern(ssh_add_t, ssh_agent_tmp_t, ssh_agent_tmp_t, ssh_agent_type)
+userdom_search_user_home_dirs(ssh_add_t)
+userdom_search_user_runtime(ssh_add_t)
+# Passphrase prompt on the terminal.
+userdom_use_inherited_user_terminals(ssh_add_t)
+term_use_controlling_term(ssh_add_t)
+auth_use_nsswitch(ssh_add_t)
+dev_read_urand(ssh_add_t)
+files_read_etc_files(ssh_add_t)
+files_read_usr_files(ssh_add_t)
+files_map_usr_files(ssh_add_t)
+miscfiles_read_localization(ssh_add_t)
+allow ssh_add_t self:unix_stream_socket create_stream_socket_perms;
+
+# TEMPORARY: ssh_add_t is new and was written without an AVC log. Run it
+# permissive for one round, add rules from its denials (SSH_ASKPASS and a
+# gpg-agent or keyring SSH_AUTH_SOCK are the likely gaps), then remove this.
+permissive ssh_add_t;
+
+# ssh-keygen run from the user session (ssh_run_keygen) creates and manages
+# keys, known_hosts and ~/.ssh itself. The base ssh_keygen_t is otherwise the
+# install-time host key generator. Default key names are transitioned to the
+# private key type; any other -f name stays ssh_home_t until restorecon.
+manage_dirs_pattern(ssh_keygen_t, ssh_home_t, ssh_home_t)
+manage_files_pattern(ssh_keygen_t, ssh_home_t, { ssh_home_t ssh_private_key_t })
+userdom_user_home_dir_filetrans(ssh_keygen_t, ssh_home_t, dir, ".ssh")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_rsa")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_dsa")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_ecdsa")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_ecdsa_sk")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_ed25519")
+filetrans_pattern(ssh_keygen_t, ssh_home_t, ssh_private_key_t, file, "id_ed25519_sk")
+userdom_search_user_home_dirs(ssh_keygen_t)
+userdom_use_inherited_user_terminals(ssh_keygen_t)
+term_use_controlling_term(ssh_keygen_t)
+auth_use_nsswitch(ssh_keygen_t)
 
 # KDE's SSH_ASKPASS integration (ssh-askpass, kdialog) runs directly in the
 # ssh_t domain -- ssh execs it in place, there is no domain transition -- to
