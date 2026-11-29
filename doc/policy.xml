@@ -72286,7 +72286,7 @@ The prefix of the user role, for example staff or user.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_wayland_connect" lineno="64">
+<interface name="local_evolution_alarm_wayland_connect" lineno="65">
 <summary>
 Allow Evolution alarm helpers to connect to a role's session Wayland
 compositor socket.
@@ -72297,7 +72297,7 @@ User role prefix that owns the session's Wayland socket.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_role" lineno="84">
+<interface name="local_evolution_alarm_role" lineno="85">
 <summary>
 Wire up all of a role's access to/from Evolution alarm helpers:
 desktop-session integration, Wayland compositor connect, and the
@@ -72309,7 +72309,7 @@ The prefix of the user role, for example staff or user.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_read_proc_state" lineno="108">
+<interface name="local_evolution_alarm_read_proc_state" lineno="111">
 <summary>
 Allow a domain to read Evolution alarm's process state (/proc/pid),
 e.g. Xwayland reading the cmdline of a connecting X11 client for
@@ -73226,6 +73226,17 @@ client identification.
 <param name="domain">
 <summary>
 Domain allowed access.
+</summary>
+</param>
+</interface>
+<interface name="local_kioworker_domtrans" lineno="69">
+<summary>
+Execute a KIO worker and transition to its domain, e.g. the XDG
+desktop portal backend's file chooser listing directories.
+</summary>
+<param name="domain">
+<summary>
+Domain allowed to start KIO workers.
 </summary>
 </param>
 </interface>
