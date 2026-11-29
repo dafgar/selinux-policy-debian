@@ -13,6 +13,10 @@ role kwalletd_roles types kwalletd_t;
 
 local_kde_gui_client(kwalletd_t)
 
+# Theme/colour-scheme settings and change signals come from the main XDG
+# desktop portal.
+local_xdg_desktop_portal_dbus_chat(kwalletd_t)
+
 # ~/.config/kwalletrc and the wallet files under ~/.local/share/kwalletd.
 xdg_manage_config(kwalletd_t)
 xdg_manage_data(kwalletd_t)

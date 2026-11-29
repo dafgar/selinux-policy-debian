@@ -198,3 +198,7 @@ dontaudit evince_t bin_t:file execute;
 # Tray icon registration and KDirNotify signals go to kded6 (StatusNotifierWatcher),
 # which runs in plasma_services_t.
 local_plasma_services_dbus_chat(evince_t)
+
+# Theme/colour-scheme settings and change signals come from the main XDG
+# desktop portal.
+local_xdg_desktop_portal_dbus_chat(evince_t)

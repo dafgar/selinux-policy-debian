@@ -33,3 +33,7 @@ local_plasmashell_dbus_chat(juk_t)
 
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(juk_t)
+
+# Theme/colour-scheme settings and change signals come from the main XDG
+# desktop portal.
+local_xdg_desktop_portal_dbus_chat(juk_t)

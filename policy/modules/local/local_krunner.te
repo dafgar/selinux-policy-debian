@@ -36,6 +36,10 @@ allow krunner_t mount_runtime_t:dir watch;
 # GIO mount and volume lookups for runner results go to gvfsd.
 local_gvfs_dbus_chat(staff, krunner_t)
 
+# Theme/colour-scheme settings and change signals come from the main XDG
+# desktop portal.
+local_xdg_desktop_portal_dbus_chat(krunner_t)
+
 # KConfig and KSycoca (service cache) invalidation watches.
 xdg_watch_config_dirs(krunner_t)
 xdg_watch_config_files(krunner_t)

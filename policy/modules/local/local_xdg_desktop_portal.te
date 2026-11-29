@@ -9,6 +9,7 @@ role xdg_desktop_portal_roles types xdg_desktop_portal_t;
 
 gen_require(`
 	type chromium_t;
+	type staff_systemd_t;
 	type xdg_document_portal_t;
 ')
 
@@ -23,6 +24,11 @@ allow xdg_desktop_portal_t chromium_t:fd use;
 # requests.
 allow xdg_desktop_portal_t xdg_document_portal_t:dbus send_msg;
 allow xdg_document_portal_t xdg_desktop_portal_t:dbus send_msg;
+
+# The user systemd manager is not a portal Settings client; the portal's
+# broadcast signals and its own property queries to it are noise.
+dontaudit xdg_desktop_portal_t staff_systemd_t:dbus send_msg;
+dontaudit staff_systemd_t xdg_desktop_portal_t:dbus send_msg;
 
 auth_use_nsswitch(xdg_desktop_portal_t)
 dbus_all_session_bus_client(xdg_desktop_portal_t)
