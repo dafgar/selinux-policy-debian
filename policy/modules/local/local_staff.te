@@ -118,6 +118,8 @@ local_keepassxc_role(staff)
 kgpg_role(staff_application_exec_domain, staff_r)
 local_kgpg_role(staff)
 local_kgpg_gpg_role(staff, staff_r)
+goa_role(staff_application_exec_domain, staff_r)
+local_goa_role(staff)
 
 khelpcenter_role(staff_application_exec_domain, staff_r)
 qtwebengine_role(khelpcenter_t, staff_r)

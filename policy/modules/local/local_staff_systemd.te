@@ -39,6 +39,10 @@ local_tws_systemd_socket_inherit(staff_systemd_t)
 local_evolution_alarm_systemd_inherit(staff)
 local_evolution_server_systemd_inherit(staff)
 
+# GNOME Online Accounts inherits the usual process attributes from the user
+# systemd instance during launch.
+local_goa_systemd_inherit(staff)
+
 # Thunderbird inherits the usual process attributes from the user systemd
 # instance during launch.
 local_thunderbird_systemd_inherit(staff)

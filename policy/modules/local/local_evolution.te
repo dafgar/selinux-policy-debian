@@ -12,3 +12,7 @@ local_gnome_dconf_runtime_client(evolution_server_t)
 # evolution_server_t rules predate the current Debian layout. Run permissive
 # for one round to collect its denial set, then fix the rules and remove this.
 permissive evolution_server_t;
+
+# Evolution Data Server asks GNOME Online Accounts for the configured
+# accounts (org.gnome.OnlineAccounts).
+local_goa_dbus_chat(evolution_server_t)

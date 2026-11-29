@@ -1,0 +1,64 @@
+policy_module(local_goa)
+
+# GNOME Online Accounts: goa-daemon owns the online account list (Google,
+# Nextcloud, ...) and their OAuth tokens, and goa-identity-service keeps
+# Kerberos tickets fresh. Both hold credentials, so they are kept out of
+# staff_t and share one domain with one permission profile. Each binary keeps
+# its own exec type so they can be split later.
+#
+# Written without a dedicated AVC log: the domain starts permissive for one
+# round, see the end of this file.
+
+attribute_role goa_roles;
+
+type goa_t;
+type goa_exec_t;
+userdom_user_application_domain(goa_t, goa_exec_t)
+role goa_roles types goa_t;
+
+type goa_identity_exec_t;
+application_executable_file(goa_identity_exec_t)
+domain_entry_file(goa_t, goa_identity_exec_t)
+
+# Account list (~/.config/goa-1.0/accounts.conf).
+type goa_xdg_config_t;
+xdg_config_content(goa_xdg_config_t)
+
+auth_use_nsswitch(goa_t)
+dbus_all_session_bus_client(goa_t)
+dbus_write_session_runtime_socket(goa_t)
+files_read_usr_files(goa_t)
+files_map_usr_files(goa_t)
+miscfiles_read_localization(goa_t)
+miscfiles_read_generic_certs(goa_t)
+sysnet_dns_name_resolve(goa_t)
+sysnet_read_config(goa_t)
+userdom_search_user_runtime(goa_t)
+xdg_search_config_dirs(goa_t)
+xdg_search_data_dirs(goa_t)
+xdg_search_cache_dirs(goa_t)
+
+# GSettings.
+local_gnome_dconf_runtime_client(goa_t)
+
+# Outbound HTTPS to the account provider.
+allow goa_t self:tcp_socket create_stream_socket_perms;
+allow goa_t self:udp_socket create_socket_perms;
+corenet_tcp_sendrecv_generic_if(goa_t)
+corenet_tcp_sendrecv_generic_node(goa_t)
+corenet_tcp_connect_http_port(goa_t)
+
+# Own account list.
+manage_dirs_pattern(goa_t, goa_xdg_config_t, goa_xdg_config_t)
+manage_files_pattern(goa_t, goa_xdg_config_t, goa_xdg_config_t)
+xdg_config_filetrans(goa_t, goa_xdg_config_t, dir, "goa-1.0")
+
+# goa-identity-service watches /tmp as part of temporary session plumbing.
+gen_require(`
+	type tmp_t;
+')
+dontaudit goa_t tmp_t:dir watch;
+
+# TEMPORARY: no AVC log for this domain yet. Run permissive for one round to
+# collect its denial set, then write the real rules and remove this.
+permissive goa_t;

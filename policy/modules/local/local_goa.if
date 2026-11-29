@@ -1,0 +1,134 @@
+## <summary>
+##	Local GNOME Online Accounts domain interfaces.
+## </summary>
+
+########################################
+## <summary>
+##	Allow a domain to transition into the GNOME Online Accounts domain.
+## </summary>
+## <param name="source_domain">
+##	<summary>
+##	Domain allowed to execute and transition to GNOME Online Accounts.
+##	</summary>
+## </param>
+## <param name="role">
+##	<summary>
+##	Role allowed to use the GNOME Online Accounts domain.
+##	</summary>
+## </param>
+#
+interface(`goa_role',`
+	gen_require(`
+		type goa_t, goa_exec_t, goa_identity_exec_t;
+		role $2;
+	')
+
+	role $2 types goa_t;
+	domtrans_pattern($1, goa_exec_t, goa_t)
+	domtrans_pattern($1, goa_identity_exec_t, goa_t)
+
+	allow $1 goa_t:fd use;
+	allow $1 goa_t:process { ptrace signal_perms };
+	ps_process_pattern($1, goa_t)
+
+	allow goa_t $1:process sigchld;
+')
+
+########################################
+## <summary>
+##	Wire up a role's access to and from GNOME Online Accounts:
+##	D-Bus activation and the org.gnome.OnlineAccounts bus name.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	The prefix of the user role, for example staff or user.
+##	</summary>
+## </param>
+#
+interface(`local_goa_role',`
+	local_goa_dbus_activation($1)
+	local_goa_publish_bus_name($1)
+')
+
+########################################
+## <summary>
+##	Allow the role's session D-Bus daemon to start GNOME Online Accounts
+##	on demand.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	The prefix of the user role, for example staff or user.
+##	</summary>
+## </param>
+#
+interface(`local_goa_dbus_activation',`
+	gen_require(`
+		type goa_t, goa_exec_t, goa_identity_exec_t;
+		type $1_dbusd_t;
+	')
+
+	domtrans_pattern($1_dbusd_t, goa_exec_t, goa_t)
+	domtrans_pattern($1_dbusd_t, goa_identity_exec_t, goa_t)
+	ps_process_pattern($1_dbusd_t, goa_t)
+')
+
+########################################
+## <summary>
+##	Allow GNOME Online Accounts to own its well-known names
+##	(org.gnome.OnlineAccounts, org.gnome.Identity) on the role's session bus.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	The prefix of the user role, for example staff or user.
+##	</summary>
+## </param>
+#
+interface(`local_goa_publish_bus_name',`
+	gen_require(`
+		type goa_t;
+		type $1_dbusd_t;
+		class dbus acquire_svc;
+	')
+
+	allow goa_t $1_dbusd_t:dbus acquire_svc;
+')
+
+########################################
+## <summary>
+##	Send and receive D-Bus messages with GNOME Online Accounts, e.g.
+##	Evolution Data Server asking for the configured accounts.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed to exchange D-Bus messages with GNOME Online Accounts.
+##	</summary>
+## </param>
+#
+interface(`local_goa_dbus_chat',`
+	gen_require(`
+		type goa_t;
+		class dbus send_msg;
+	')
+
+	allow $1 goa_t:dbus send_msg;
+	allow goa_t $1:dbus send_msg;
+')
+
+########################################
+## <summary>
+##	Allow a user systemd instance to launch GNOME Online Accounts with the
+##	usual inherited-exec process bits.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	The prefix of the user role, for example staff or user.
+##	</summary>
+## </param>
+#
+interface(`local_goa_systemd_inherit',`
+	gen_require(`
+		type goa_t;
+	')
+
+	local_systemd_inherit_user_service($1, goa_t)
+')

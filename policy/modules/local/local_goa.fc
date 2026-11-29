@@ -1,0 +1,4 @@
+/usr/libexec/goa-daemon				--	gen_context(system_u:object_r:goa_exec_t,s0)
+/usr/libexec/goa-identity-service		--	gen_context(system_u:object_r:goa_identity_exec_t,s0)
+
+HOME_DIR/\.config/goa-1\.0(/.*)?		gen_context(system_u:object_r:goa_xdg_config_t,s0)
