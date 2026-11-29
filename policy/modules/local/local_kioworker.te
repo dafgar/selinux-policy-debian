@@ -27,3 +27,20 @@ userdom_list_user_home_content(kioworker_t)
 allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_documents_t xdg_downloads_t xdg_music_t xdg_pictures_t xdg_videos_t }:dir list_dir_perms;
 allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_documents_t xdg_downloads_t xdg_music_t xdg_pictures_t xdg_videos_t }:{ file lnk_file } getattr;
 allow kioworker_t home_root_t:dir search_dir_perms;
+
+# Session bus: the worker asks the desktop for mount and device information
+# while listing places.
+dbus_spec_session_bus_client(staff, kioworker_t)
+dbus_write_session_runtime_socket(kioworker_t)
+
+# GIO-style mount discovery (org.gtk.vfs.MountTracker).
+local_gvfs_dbus_chat(staff, kioworker_t)
+
+# Optional remote-device probes (KDE Connect SFTP, Bluetooth OBEX through
+# kded6, MTP through kmtpd) are not needed for the local file chooser.
+gen_require(`
+	type kdeconnect_t, plasma_services_t, staff_t;
+	class dbus send_msg;
+')
+dontaudit kioworker_t { kdeconnect_t plasma_services_t staff_t }:dbus send_msg;
+dontaudit { kdeconnect_t plasma_services_t staff_t } kioworker_t:dbus send_msg;
