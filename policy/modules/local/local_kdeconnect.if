@@ -148,3 +148,24 @@ interface(`local_kdeconnect_wayland_connect',`
 
 	local_$1_wayland_connect(kdeconnect_t)
 ')
+
+########################################
+## <summary>
+##	Send and receive D-Bus messages with KDE Connect, e.g. a KIO worker
+##	asking for the SFTP mount point of a paired device.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed to exchange D-Bus messages with KDE Connect.
+##	</summary>
+## </param>
+#
+interface(`local_kdeconnect_dbus_chat',`
+	gen_require(`
+		type kdeconnect_t;
+		class dbus send_msg;
+	')
+
+	allow $1 kdeconnect_t:dbus send_msg;
+	allow kdeconnect_t $1:dbus send_msg;
+')

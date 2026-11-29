@@ -36,11 +36,14 @@ dbus_write_session_runtime_socket(kioworker_t)
 # GIO-style mount discovery (org.gtk.vfs.MountTracker).
 local_gvfs_dbus_chat(staff, kioworker_t)
 
-# Optional remote-device probes (KDE Connect SFTP, Bluetooth OBEX through
-# kded6, MTP through kmtpd) are not needed for the local file chooser.
+# Paired KDE Connect devices (SFTP mount point lookup) show up in the chooser.
+local_kdeconnect_dbus_chat(kioworker_t)
+
+# Other optional remote-device probes (Bluetooth OBEX through kded6, MTP
+# through kmtpd) are not needed for the local file chooser.
 gen_require(`
-	type kdeconnect_t, plasma_services_t, staff_t;
+	type plasma_services_t, staff_t;
 	class dbus send_msg;
 ')
-dontaudit kioworker_t { kdeconnect_t plasma_services_t staff_t }:dbus send_msg;
-dontaudit { kdeconnect_t plasma_services_t staff_t } kioworker_t:dbus send_msg;
+dontaudit kioworker_t { plasma_services_t staff_t }:dbus send_msg;
+dontaudit { plasma_services_t staff_t } kioworker_t:dbus send_msg;
