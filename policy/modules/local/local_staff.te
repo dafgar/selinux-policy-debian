@@ -74,6 +74,15 @@ systemd_watch_journal_dirs(staff_t)
 dontaudit staff_t auditd_etc_t:dir getattr;
 dontaudit staff_t krb5_keytab_t:file getattr;
 
+# The same listers (mc, ls -l ~) stat every dotdir in $HOME, including the
+# per-app home types (.gkrellm2, .java, .tpm2_pkcs11). Allow only getattr on
+# the directories: names are already visible, and search/read/list of their
+# contents stay denied.
+gen_require(`
+	attribute user_home_content_type;
+')
+allow staff_t user_home_content_type:dir getattr;
+
 gimp_role(staff_application_exec_domain, staff_r)
 
 local_git_search_user_paths(staff)
