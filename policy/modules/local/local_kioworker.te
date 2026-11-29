@@ -9,7 +9,9 @@ role kioworker_roles types kioworker_t;
 
 # KIO worker (kio_file) as started by the XDG desktop portal backend's file
 # chooser: it lists directories and stats entries, so it gets metadata access
-# (list/getattr, no content reads) to the user's home content.
+# (list/getattr, no content reads) to the XDG directories the dialog shows.
+# Generic user_home_t content and the Documents, Music, Pictures and Videos
+# directories are deliberately not accessible.
 auth_use_nsswitch(kioworker_t)
 miscfiles_read_localization(kioworker_t)
 userdom_search_user_home_dirs(kioworker_t)
@@ -19,14 +21,21 @@ gen_require(`
 	type kde_xdg_config_t;
 	type xdg_cache_t, xdg_config_t, xdg_data_t;
 	type xdg_documents_t, xdg_downloads_t, xdg_music_t, xdg_pictures_t, xdg_videos_t;
+	type system_dbusd_t;
+	class dbus send_msg;
 ')
 
-# userdom_list_user_home_content: user_home_dir_t/user_home_t listing and
-# getattr; the xdg_* types are listed below.
-userdom_list_user_home_content(kioworker_t)
-allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_documents_t xdg_downloads_t xdg_music_t xdg_pictures_t xdg_videos_t }:dir list_dir_perms;
-allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_documents_t xdg_downloads_t xdg_music_t xdg_pictures_t xdg_videos_t }:{ file lnk_file } getattr;
+allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_downloads_t }:dir list_dir_perms;
+allow kioworker_t { xdg_cache_t xdg_config_t kde_xdg_config_t xdg_data_t xdg_downloads_t }:{ file lnk_file } getattr;
 allow kioworker_t home_root_t:dir search_dir_perms;
+
+# Personal media directories stay off limits; keep the denial quiet.
+dontaudit kioworker_t { xdg_documents_t xdg_music_t xdg_pictures_t xdg_videos_t }:dir list_dir_perms;
+dontaudit kioworker_t { xdg_documents_t xdg_music_t xdg_pictures_t xdg_videos_t }:{ file lnk_file } getattr;
+
+# The worker also opens a system bus connection (Solid) it does not need;
+# it only tears down match rules on it.
+dontaudit kioworker_t system_dbusd_t:dbus send_msg;
 
 # Session bus: the worker asks the desktop for mount and device information
 # while listing places.
