@@ -34,3 +34,12 @@ local_gvfs_dbus_chat(staff, xdg_desktop_portal_gtk_t)
 
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(xdg_desktop_portal_gtk_t)
+
+# The GTK backend is not the one answering in a KDE session; its fontconfig
+# and font-directory inotify watches and the home directory listing are noise.
+gen_require(`
+	type etc_t, fonts_t, usr_t;
+')
+dontaudit xdg_desktop_portal_gtk_t { etc_t fonts_t usr_t }:dir watch;
+userdom_dontaudit_list_user_home_dirs(xdg_desktop_portal_gtk_t)
+xdg_dontaudit_search_data_dirs(xdg_desktop_portal_gtk_t)

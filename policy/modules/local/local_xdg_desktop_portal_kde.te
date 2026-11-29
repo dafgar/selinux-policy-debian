@@ -13,6 +13,19 @@ type xdg_desktop_portal_kde_exec_t;
 userdom_user_application_domain(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_exec_t)
 role xdg_desktop_portal_kde_roles types xdg_desktop_portal_kde_t;
 
+# memfd-backed buffers (wayland-shm, pulseaudio) get their own tmpfs type so
+# KWin can map them without a generic tmpfs_t grant.
+type xdg_desktop_portal_kde_tmpfs_t;
+userdom_user_tmpfs_file(xdg_desktop_portal_kde_tmpfs_t)
+
+# Backend settings (~/.config/xdg-desktop-portal-kderc) and file chooser state
+# (~/.local/state/xdg-desktop-portal-kdestaterc: last directory, dialog size).
+type xdg_desktop_portal_kde_xdg_config_t;
+xdg_config_content(xdg_desktop_portal_kde_xdg_config_t)
+
+type xdg_desktop_portal_kde_xdg_data_t;
+xdg_data_content(xdg_desktop_portal_kde_xdg_data_t)
+
 ## <desc>
 ## <p>
 ## Allow xdg-desktop-portal-kde to make its stack/heap memory executable
@@ -41,3 +54,51 @@ local_xdg_document_portal_dbus_chat(xdg_desktop_portal_kde_t)
 
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(xdg_desktop_portal_kde_t)
+
+# Pulse client for the notification/audio libraries Qt pulls in.
+pulseaudio_client_domain(xdg_desktop_portal_kde_t)
+
+manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_tmpfs_t, xdg_desktop_portal_kde_tmpfs_t)
+allow xdg_desktop_portal_kde_t xdg_desktop_portal_kde_tmpfs_t:file map;
+fs_tmpfs_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_tmpfs_t, file)
+
+# Own settings and chooser state.
+xdg_search_config_dirs(xdg_desktop_portal_kde_t)
+manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_config_t, xdg_desktop_portal_kde_xdg_config_t)
+xdg_config_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_config_t, file, "xdg-desktop-portal-kderc")
+manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_data_t, xdg_desktop_portal_kde_xdg_data_t)
+xdg_data_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_data_t, file, "xdg-desktop-portal-kdestaterc")
+
+# File chooser Places panel: read the shared bookmarks (user-places.xbel,
+# generic xdg_data_t) and list the standard directories.
+xdg_search_data_dirs(xdg_desktop_portal_kde_t)
+xdg_read_data_files(xdg_desktop_portal_kde_t)
+xdg_read_downloads(xdg_desktop_portal_kde_t)
+
+# Solid device list for the Places panel (udev db, mounts, block devices).
+udev_read_runtime_files(xdg_desktop_portal_kde_t)
+udev_search_runtime(xdg_desktop_portal_kde_t)
+storage_getattr_fixed_disk_dev(xdg_desktop_portal_kde_t)
+allow xdg_desktop_portal_kde_t self:netlink_kobject_uevent_socket { create bind read getattr getopt setopt };
+
+# KConfig sync of shared KDE files is incidental and the sidebar bookmarks
+# are not edited from the portal: keep the dialog read-only there.
+gen_require(`
+	type kde_xdg_config_t;
+	type xdg_config_t;
+	type xdg_data_t;
+')
+dontaudit xdg_desktop_portal_kde_t { xdg_config_t xdg_data_t kde_xdg_config_t }:file write;
+dontaudit xdg_desktop_portal_kde_t { xdg_config_t xdg_data_t }:dir write;
+
+# Directory scans and helper probes while enumerating Solid/KIO.
+corecmd_dontaudit_search_bin(xdg_desktop_portal_kde_t)
+files_dontaudit_search_boot(xdg_desktop_portal_kde_t)
+files_dontaudit_search_mnt(xdg_desktop_portal_kde_t)
+files_dontaudit_getattr_default_dirs(xdg_desktop_portal_kde_t)
+corecmd_dontaudit_getattr_bin_files(xdg_desktop_portal_kde_t)
+kernel_dontaudit_search_kernel_sysctl(xdg_desktop_portal_kde_t)
+userdom_dontaudit_list_user_home_dirs(xdg_desktop_portal_kde_t)
+
+# fontconfig cache lookup under ~/.fontconfig.
+userdom_search_user_home_content(xdg_desktop_portal_kde_t)

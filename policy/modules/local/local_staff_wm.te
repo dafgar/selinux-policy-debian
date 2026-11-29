@@ -11,6 +11,7 @@ gen_require(`
 	type staff_pipewire_t;
 	type staff_wm_t;
 	type staff_xwayland_tmpfs_t;
+	type xdg_desktop_portal_kde_tmpfs_t;
 ')
 
 local_pipewire_stream_connect(staff_wm_t, staff_pipewire_t)
@@ -41,6 +42,7 @@ allow staff_wm_t gcr_prompter_tmpfs_t:file { getattr map read write };
 allow staff_wm_t chromium_tmpfs_t:file map;
 allow staff_wm_t staff_xwayland_tmpfs_t:file { getattr map read write };
 allow staff_wm_t rsibreak_tmpfs_t:file { getattr map read write };
+allow staff_wm_t xdg_desktop_portal_kde_tmpfs_t:file { getattr map read write };
 
 # kwin_wayland updates per-user desktop integration artifacts under ~/.local/share.
 xdg_manage_data(staff_wm_t)
