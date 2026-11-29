@@ -72276,7 +72276,19 @@ The prefix of the user role, for example staff or user.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_desktop" lineno="34">
+<interface name="local_evolution_server_systemd_inherit" lineno="36">
+<summary>
+Allow a user systemd instance to launch Evolution Data Server helpers
+(source registry, address book and calendar factories) with the usual
+inherited-exec process bits.
+</summary>
+<param name="role_prefix">
+<summary>
+The prefix of the user role, for example staff or user.
+</summary>
+</param>
+</interface>
+<interface name="local_evolution_alarm_desktop" lineno="54">
 <summary>
 Allow Evolution alarm helpers to integrate with the desktop session.
 </summary>
@@ -72286,7 +72298,7 @@ The prefix of the user role, for example staff or user.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_wayland_connect" lineno="65">
+<interface name="local_evolution_alarm_wayland_connect" lineno="85">
 <summary>
 Allow Evolution alarm helpers to connect to a role's session Wayland
 compositor socket.
@@ -72297,7 +72309,7 @@ User role prefix that owns the session's Wayland socket.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_role" lineno="85">
+<interface name="local_evolution_alarm_role" lineno="105">
 <summary>
 Wire up all of a role's access to/from Evolution alarm helpers:
 desktop-session integration, Wayland compositor connect, and the
@@ -72309,7 +72321,7 @@ The prefix of the user role, for example staff or user.
 </summary>
 </param>
 </interface>
-<interface name="local_evolution_alarm_read_proc_state" lineno="111">
+<interface name="local_evolution_alarm_read_proc_state" lineno="131">
 <summary>
 Allow a domain to read Evolution alarm's process state (/proc/pid),
 e.g. Xwayland reading the cmdline of a connecting X11 client for
