@@ -6,3 +6,8 @@ type kioworker_t;
 type kioworker_exec_t;
 userdom_user_application_domain(kioworker_t, kioworker_exec_t)
 role kioworker_roles types kioworker_t;
+
+# TEMPORARY: kioworker_t has no rules of its own yet. Run it permissive for
+# one round to collect its full denial set, then write the real policy and
+# remove this line.
+permissive kioworker_t;

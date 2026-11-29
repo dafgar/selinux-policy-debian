@@ -54,3 +54,29 @@ interface(`local_kioworker_read_proc_state',`
 	read_files_pattern($1, kioworker_t, kioworker_t)
 	read_lnk_files_pattern($1, kioworker_t, kioworker_t)
 ')
+
+########################################
+## <summary>
+##	Execute a KIO worker and transition to its domain, e.g. the XDG
+##	desktop portal backend's file chooser listing directories.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed to start KIO workers.
+##	</summary>
+## </param>
+#
+interface(`local_kioworker_domtrans',`
+	gen_require(`
+		type kioworker_t, kioworker_exec_t;
+	')
+
+	domtrans_pattern($1, kioworker_exec_t, kioworker_t)
+
+	allow $1 kioworker_t:fd use;
+	allow $1 kioworker_t:process { ptrace signal_perms };
+	allow $1 kioworker_t:process { noatsecure rlimitinh siginh };
+	ps_process_pattern($1, kioworker_t)
+
+	allow kioworker_t $1:process sigchld;
+')

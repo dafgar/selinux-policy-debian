@@ -71,6 +71,7 @@ fs_tmpfs_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_tmpfs_t, fil
 xdg_search_config_dirs(xdg_desktop_portal_kde_t)
 manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_config_t, xdg_desktop_portal_kde_xdg_config_t)
 xdg_config_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_config_t, file, "xdg-desktop-portal-kderc")
+xdg_config_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_config_t, file, "xdg-desktop-portal-kderc.lock")
 manage_files_pattern(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_data_t, xdg_desktop_portal_kde_xdg_data_t)
 xdg_data_filetrans(xdg_desktop_portal_kde_t, xdg_desktop_portal_kde_xdg_data_t, file, "xdg-desktop-portal-kdestaterc")
 
@@ -118,3 +119,12 @@ dbus_read_lib_files(xdg_desktop_portal_kde_t)
 
 # Live directory view in the chooser (KDirWatch on the shown directory).
 xdg_watch_downloads_dirs(xdg_desktop_portal_kde_t)
+
+# The file chooser lists directories through a KIO worker.
+local_kioworker_domtrans(xdg_desktop_portal_kde_t)
+
+# libcanberra event sound cache is not needed by the dialog.
+gen_require(`
+	type xdg_cache_t;
+')
+dontaudit xdg_desktop_portal_kde_t xdg_cache_t:file write;
