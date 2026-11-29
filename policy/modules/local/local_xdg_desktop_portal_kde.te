@@ -36,5 +36,8 @@ auth_use_nsswitch(xdg_desktop_portal_kde_t)
 # The main portal calls the backend over the session bus.
 local_xdg_desktop_portal_dbus_chat(xdg_desktop_portal_kde_t)
 
+# File chooser asks the document portal for its FUSE mount point.
+local_xdg_document_portal_dbus_chat(xdg_desktop_portal_kde_t)
+
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(xdg_desktop_portal_kde_t)

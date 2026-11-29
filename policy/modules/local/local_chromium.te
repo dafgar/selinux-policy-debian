@@ -104,5 +104,8 @@ local_plasma_services_dbus_chat(chromium_t)
 # desktop portal.
 local_xdg_desktop_portal_dbus_chat(chromium_t)
 
+# GSettings/dconf shared-memory change flag in the user runtime dir.
+local_gnome_dconf_runtime_client(chromium_t)
+
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(chromium_t)
