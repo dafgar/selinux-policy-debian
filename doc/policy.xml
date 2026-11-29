@@ -71806,7 +71806,18 @@ User role prefix that owns the session resources.
 </summary>
 </param>
 </interface>
-<interface name="local_baloo_dbus_chat" lineno="62">
+<interface name="local_baloo_wayland_connect" lineno="64">
+<summary>
+Allow the Baloo search runner to connect to a role session Wayland
+compositor socket (Qt initialises it at startup).
+</summary>
+<param name="role_prefix">
+<summary>
+User role prefix that owns the session Wayland socket.
+</summary>
+</param>
+</interface>
+<interface name="local_baloo_dbus_chat" lineno="82">
 <summary>
 Send and receive D-Bus messages with Baloo search runner.
 </summary>
@@ -71816,7 +71827,7 @@ Domain allowed to exchange D-Bus messages.
 </summary>
 </param>
 </interface>
-<interface name="local_baloo_systemd_inherit" lineno="83">
+<interface name="local_baloo_systemd_inherit" lineno="103">
 <summary>
 Allow a user systemd instance to launch Baloo search runner with the usual
 inherited-exec process bits.
@@ -73472,7 +73483,7 @@ User role prefix that owns the session resources.
 </summary>
 </param>
 </interface>
-<interface name="local_kwalletd_wayland_connect" lineno="63">
+<interface name="local_kwalletd_wayland_connect" lineno="70">
 <summary>
 Allow KWallet daemon to connect to a role Wayland socket.
 </summary>
@@ -73482,7 +73493,7 @@ User role prefix that owns the Wayland socket.
 </summary>
 </param>
 </interface>
-<interface name="local_kwalletd_dbus_chat" lineno="81">
+<interface name="local_kwalletd_dbus_chat" lineno="88">
 <summary>
 Send and receive D-Bus messages with KWallet daemon.
 </summary>
@@ -73492,7 +73503,7 @@ Domain allowed to exchange D-Bus messages.
 </summary>
 </param>
 </interface>
-<interface name="local_kwalletd_systemd_inherit" lineno="102">
+<interface name="local_kwalletd_systemd_inherit" lineno="109">
 <summary>
 Allow a user systemd instance to launch KWallet daemon with the usual
 inherited-exec process bits.
@@ -73987,7 +73998,18 @@ User role prefix that owns the session resources.
 </summary>
 </param>
 </interface>
-<interface name="local_plasma_services_dbus_chat" lineno="66">
+<interface name="local_plasma_services_wayland_connect" lineno="68">
+<summary>
+Allow the Plasma session services (kded6, kactivitymanagerd) to
+connect to a role session Wayland compositor socket.
+</summary>
+<param name="role_prefix">
+<summary>
+User role prefix that owns the session Wayland socket.
+</summary>
+</param>
+</interface>
+<interface name="local_plasma_services_dbus_chat" lineno="86">
 <summary>
 Send and receive D-Bus messages with the Plasma session services.
 </summary>
@@ -73997,7 +74019,7 @@ Domain allowed to exchange D-Bus messages.
 </summary>
 </param>
 </interface>
-<interface name="local_plasma_services_systemd_inherit" lineno="87">
+<interface name="local_plasma_services_systemd_inherit" lineno="107">
 <summary>
 Allow a user systemd instance to launch the Plasma session services
 with the usual inherited-exec process bits.

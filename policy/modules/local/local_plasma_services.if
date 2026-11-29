@@ -47,10 +47,30 @@ interface(`plasma_services_role',`
 #
 interface(`local_plasma_services_role',`
 	local_kde_session_bus_owner($1, plasma_services_t)
+	local_plasma_services_wayland_connect($1)
 	local_plasma_services_dbus_chat($1_t)
 	# The user systemd manager emits PropertiesChanged signals kded6 listens to.
 	local_plasma_services_dbus_chat($1_systemd_t)
 	local_plasma_services_systemd_inherit($1)
+')
+
+########################################
+## <summary>
+##	Allow the Plasma session services (kded6, kactivitymanagerd) to
+##	connect to a role session Wayland compositor socket.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	User role prefix that owns the session Wayland socket.
+##	</summary>
+## </param>
+#
+interface(`local_plasma_services_wayland_connect',`
+	gen_require(`
+		type plasma_services_t;
+	')
+
+	local_$1_wayland_connect(plasma_services_t)
 ')
 
 ########################################

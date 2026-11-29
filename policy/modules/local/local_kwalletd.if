@@ -45,6 +45,13 @@ interface(`kwalletd_role',`
 ## </param>
 #
 interface(`local_kwalletd_role',`
+	gen_require(`
+		type kwalletd_t, kwalletd_exec_t;
+	')
+
+	# kwalletd6 is D-Bus activated, so dbus-daemon (staff_dbusd_t) execs it;
+	# without this it runs unconfined in the generic D-Bus domain.
+	dbus_spec_session_domain($1, kwalletd_t, kwalletd_exec_t)
 	local_kwalletd_wayland_connect($1)
 	local_kwalletd_dbus_chat($1_t)
 	local_kwalletd_systemd_inherit($1)

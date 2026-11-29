@@ -45,8 +45,28 @@ interface(`baloo_role',`
 ## </param>
 #
 interface(`local_baloo_role',`
+	local_baloo_wayland_connect($1)
 	local_baloo_dbus_chat($1_t)
 	local_baloo_systemd_inherit($1)
+')
+
+########################################
+## <summary>
+##	Allow the Baloo search runner to connect to a role session Wayland
+##	compositor socket (Qt initialises it at startup).
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	User role prefix that owns the session Wayland socket.
+##	</summary>
+## </param>
+#
+interface(`local_baloo_wayland_connect',`
+	gen_require(`
+		type baloo_t;
+	')
+
+	local_$1_wayland_connect(baloo_t)
 ')
 
 ########################################
