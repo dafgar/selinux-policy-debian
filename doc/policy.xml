@@ -72633,6 +72633,81 @@ Domain allowed access.
 </param>
 </interface>
 </module>
+<module name="local_goa" filename="policy/modules/local/local_goa.if">
+<summary>
+Local GNOME Online Accounts domain interfaces.
+</summary>
+<interface name="goa_role" lineno="20">
+<summary>
+Allow a domain to transition into the GNOME Online Accounts domain.
+</summary>
+<param name="source_domain">
+<summary>
+Domain allowed to execute and transition to GNOME Online Accounts.
+</summary>
+</param>
+<param name="role">
+<summary>
+Role allowed to use the GNOME Online Accounts domain.
+</summary>
+</param>
+</interface>
+<interface name="local_goa_role" lineno="48">
+<summary>
+Wire up a role's access to and from GNOME Online Accounts:
+D-Bus activation and the org.gnome.OnlineAccounts bus name.
+</summary>
+<param name="role_prefix">
+<summary>
+The prefix of the user role, for example staff or user.
+</summary>
+</param>
+</interface>
+<interface name="local_goa_dbus_activation" lineno="64">
+<summary>
+Allow the role's session D-Bus daemon to start GNOME Online Accounts
+on demand.
+</summary>
+<param name="role_prefix">
+<summary>
+The prefix of the user role, for example staff or user.
+</summary>
+</param>
+</interface>
+<interface name="local_goa_publish_bus_name" lineno="86">
+<summary>
+Allow GNOME Online Accounts to own its well-known names
+(org.gnome.OnlineAccounts, org.gnome.Identity) on the role's session bus.
+</summary>
+<param name="role_prefix">
+<summary>
+The prefix of the user role, for example staff or user.
+</summary>
+</param>
+</interface>
+<interface name="local_goa_dbus_chat" lineno="107">
+<summary>
+Send and receive D-Bus messages with GNOME Online Accounts, e.g.
+Evolution Data Server asking for the configured accounts.
+</summary>
+<param name="domain">
+<summary>
+Domain allowed to exchange D-Bus messages with GNOME Online Accounts.
+</summary>
+</param>
+</interface>
+<interface name="local_goa_systemd_inherit" lineno="128">
+<summary>
+Allow a user systemd instance to launch GNOME Online Accounts with the
+usual inherited-exec process bits.
+</summary>
+<param name="role_prefix">
+<summary>
+The prefix of the user role, for example staff or user.
+</summary>
+</param>
+</interface>
+</module>
 <module name="local_gpg" filename="policy/modules/local/local_gpg.if">
 <summary>
 Local GnuPG runtime helpers.
