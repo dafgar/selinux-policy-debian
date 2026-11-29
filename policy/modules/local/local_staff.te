@@ -2,6 +2,7 @@ policy_module(local_staff)
 
 gen_require(`
 	type auditd_etc_t;
+	type code_file_t;
 	type khelpcenter_t;
 	type krb5_keytab_t;
 	type mnemosyne_t;
@@ -44,6 +45,10 @@ local_chromium_role(staff)
 
 local_code_role(staff, staff_t)
 local_code_git_client(staff)
+
+# TEMPORARY: build scripts run from code trees directly in staff_t.
+# Move into the dedicated code/build role once it exists.
+allow staff_t code_file_t:file { execute execute_no_trans map };
 
 atspi_role(staff_application_exec_domain, staff_r)
 local_atspi_role(staff)
