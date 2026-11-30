@@ -36,6 +36,7 @@ interface(`qtwebengine_role',`
 	# socketpair for the GPU/IPC channel.
 	allow $1 qtwebengine_t:file write;
 	allow $1 qtwebengine_t:unix_stream_socket { read write };
+	allow qtwebengine_t $1:unix_stream_socket { getattr read write };
 	ps_process_pattern($1, qtwebengine_t)
 
 	allow qtwebengine_t $1:process sigchld;
@@ -66,7 +67,16 @@ interface(`qtwebengine_role',`
 # each caller gates it behind its own <domain>_execmem boolean instead of it
 # being an unconditional grant to every domain calling this interface.
 interface(`local_qtwebengine_embed',`
+	gen_require(`
+		type qtwebengine_tmpfs_t;
+	')
+
 	allow $1 self:process signal;
 	allow $1 self:cap_userns sys_admin;
 	allow $1 self:user_namespace create;
+
+	# The embedder creates the Chromium shm buffers it hands the renderer.
+	fs_tmpfs_filetrans($1, qtwebengine_tmpfs_t, file)
+	manage_files_pattern($1, qtwebengine_tmpfs_t, qtwebengine_tmpfs_t)
+	allow $1 qtwebengine_tmpfs_t:file map;
 ')

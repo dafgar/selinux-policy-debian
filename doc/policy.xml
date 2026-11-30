@@ -74597,7 +74597,7 @@ Role allowed access to the QtWebEngine process domain.
 </summary>
 </param>
 </interface>
-<interface name="local_qtwebengine_embed" lineno="68">
+<interface name="local_qtwebengine_embed" lineno="69">
 <summary>
 Allow a domain to embed a sandboxed QtWebEngine renderer the way
 Chromium-derived browser processes do: create its own unprivileged
@@ -74612,6 +74612,15 @@ Domain embedding the QtWebEngine renderer.
 </summary>
 </param>
 </interface>
+<tunable name="qtwebengine_execmem" dftval="false">
+<desc>
+<p>
+Allow QtWebEngine renderer processes to make memory executable, needed
+for V8 JIT. Without it QtWebEngine falls back to slower code paths or
+crashes on JS-heavy content.
+</p>
+</desc>
+</tunable>
 </module>
 <module name="local_rsibreak" filename="policy/modules/local/local_rsibreak.if">
 <summary>

@@ -10,3 +10,59 @@ role qtwebengine_roles types qtwebengine_t;
 # QtWebEngine's embedding Qt/KDE host apps (mnemosyne, khelpcenter,
 # systemsettings) pass down the shared KDE theming/locale config read.
 local_kde_read_config_files(qtwebengine_t)
+
+gen_require(`
+	type chromium_xdg_config_t;
+	type mozilla_home_t;
+	type xdg_config_t;
+')
+
+# Chromium's shared-memory buffers (/dev/shm/.org.chromium.Chromium.*) get
+# their own type rather than landing as generic tmpfs_t, same as chromium_t
+# does with chromium_tmpfs_t. The embedder (browser process) creates them too;
+# see local_qtwebengine_embed.
+type qtwebengine_tmpfs_t;
+userdom_user_tmpfs_file(qtwebengine_tmpfs_t)
+fs_tmpfs_filetrans(qtwebengine_t, qtwebengine_tmpfs_t, file)
+manage_files_pattern(qtwebengine_t, qtwebengine_tmpfs_t, qtwebengine_tmpfs_t)
+allow qtwebengine_t qtwebengine_tmpfs_t:file map;
+fs_getattr_tmpfs(qtwebengine_t)
+
+# Chromium zygote sandbox setup inside the renderer: own user namespace,
+# chroot/admin within it, capability drop, rlimits.
+allow qtwebengine_t self:user_namespace create;
+allow qtwebengine_t self:cap_userns { sys_admin sys_chroot };
+allow qtwebengine_t self:process { getcap setcap setrlimit getsched };
+allow qtwebengine_t self:fifo_file rw_fifo_file_perms;
+
+## <desc>
+## <p>
+## Allow QtWebEngine renderer processes to make memory executable, needed
+## for V8 JIT. Without it QtWebEngine falls back to slower code paths or
+## crashes on JS-heavy content.
+## </p>
+## </desc>
+gen_tunable(qtwebengine_execmem, false)
+
+tunable_policy(`qtwebengine_execmem',`
+	allow qtwebengine_t self:process execmem;
+')
+
+# Baseline: libraries, fonts, ICU data, locale, entropy, CPU/system probing.
+files_read_usr_files(qtwebengine_t)
+files_map_usr_files(qtwebengine_t)
+miscfiles_read_fonts(qtwebengine_t)
+miscfiles_read_localization(qtwebengine_t)
+dev_read_urand(qtwebengine_t)
+dev_read_sysfs(qtwebengine_t)
+kernel_read_system_state(qtwebengine_t)
+kernel_read_fs_sysctls(qtwebengine_t)
+kernel_read_kernel_sysctls(qtwebengine_t)
+
+# Widevine DRM component probing: would execute libwidevinecdm.so out of a
+# Firefox profile / Chromium config dir. Not needed; not allowed.
+dontaudit qtwebengine_t xdg_config_t:dir search;
+dontaudit qtwebengine_t chromium_xdg_config_t:dir { getattr search open read };
+dontaudit qtwebengine_t chromium_xdg_config_t:file { getattr open read };
+dontaudit qtwebengine_t mozilla_home_t:dir { getattr search open read };
+dontaudit qtwebengine_t mozilla_home_t:file { getattr open read map execute };
