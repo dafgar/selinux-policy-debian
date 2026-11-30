@@ -48,6 +48,8 @@ interface(`local_mnemosyne_role',`
 	# Mnemosyne is a Wayland client of the session compositor socket.
 	local_mnemosyne_wayland_connect($1)
 	local_mnemosyne_dbus_chat($1_t)
+	# Audio (TTS and card sounds) through the PipeWire PulseAudio socket.
+	local_mnemosyne_pipewire_pulse_connect($1)
 ')
 
 ########################################
@@ -88,4 +90,23 @@ interface(`local_mnemosyne_wayland_connect',`
 	')
 
 	local_$1_wayland_connect(mnemosyne_t)
+')
+
+########################################
+## <summary>
+##	Allow Mnemosyne to connect to a role PipeWire PulseAudio-compatible
+##	socket for audio playback.
+## </summary>
+## <param name="role_prefix">
+##	<summary>
+##	User role prefix that owns the PipeWire server.
+##	</summary>
+## </param>
+#
+interface(`local_mnemosyne_pipewire_pulse_connect',`
+	gen_require(`
+		type mnemosyne_t;
+	')
+
+	local_pipewire_pulse_stream_connect(mnemosyne_t, $1_pipewire_t)
 ')

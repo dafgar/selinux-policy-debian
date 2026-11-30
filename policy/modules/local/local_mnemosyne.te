@@ -62,6 +62,8 @@ gen_require(`
 	type root_t;
 	type systemd_machined_runtime_t;
 	type udev_runtime_t;
+	type user_runtime_t;
+	type user_tmp_t;
 	type user_home_t;
 	type xdg_config_t;
 	type xkb_var_lib_t;
@@ -133,6 +135,7 @@ gen_require(`
 	type http_port_t;
 	type net_conf_t;
 	type node_t;
+	type pulseaudio_tmp_t;
 ')
 
 tunable_policy(`mnemosyne_network',`
@@ -208,3 +211,14 @@ dontaudit mnemosyne_t self:cap_userns sys_ptrace;
 # detect hotplug; rendering works without it.
 dontaudit mnemosyne_t self:netlink_kobject_uevent_socket { create_socket_perms getopt setopt };
 dontaudit mnemosyne_t udev_runtime_t:dir search;
+
+# PulseAudio client: auth cookie lookup and the pulse runtime dir, same
+# access chromium_t and zotero_t have. The socket connect is wired from
+# local_mnemosyne_role.
+allow mnemosyne_t pulseaudio_tmp_t:dir { read open };
+local_pipewire_pulse_read_cookie(mnemosyne_t)
+# libpulse also tries to read PULSE_SERVER via X11 (xauth file in /tmp) and
+# tidies a runtime-dir subdirectory; neither is needed, it falls back to the
+# default socket path.
+dontaudit mnemosyne_t user_tmp_t:file read;
+dontaudit mnemosyne_t user_runtime_t:dir write;

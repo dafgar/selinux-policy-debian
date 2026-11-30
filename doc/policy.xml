@@ -73800,7 +73800,7 @@ User role prefix that owns the Wayland/D-Bus session resources.
 </summary>
 </param>
 </interface>
-<interface name="local_mnemosyne_dbus_chat" lineno="64">
+<interface name="local_mnemosyne_dbus_chat" lineno="66">
 <summary>
 Send and receive D-Bus messages with Mnemosyne, e.g. querying the a11y
 bus's Properties on behalf of its embedded QtWebEngine view.
@@ -73811,7 +73811,7 @@ Domain allowed to exchange D-Bus messages with Mnemosyne.
 </summary>
 </param>
 </interface>
-<interface name="local_mnemosyne_wayland_connect" lineno="85">
+<interface name="local_mnemosyne_wayland_connect" lineno="87">
 <summary>
 Allow Mnemosyne to connect to a role's session Wayland compositor
 socket.
@@ -73819,6 +73819,17 @@ socket.
 <param name="role_prefix">
 <summary>
 User role prefix that owns the session's Wayland socket.
+</summary>
+</param>
+</interface>
+<interface name="local_mnemosyne_pipewire_pulse_connect" lineno="106">
+<summary>
+Allow Mnemosyne to connect to a role PipeWire PulseAudio-compatible
+socket for audio playback.
+</summary>
+<param name="role_prefix">
+<summary>
+User role prefix that owns the PipeWire server.
 </summary>
 </param>
 </interface>
