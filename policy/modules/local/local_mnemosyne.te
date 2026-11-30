@@ -222,3 +222,6 @@ local_pipewire_pulse_read_cookie(mnemosyne_t)
 # default socket path.
 dontaudit mnemosyne_t user_tmp_t:file read;
 dontaudit mnemosyne_t user_runtime_t:dir write;
+
+# glib/libpulse machine-id lookup (/etc/machine-id, etc_runtime_t).
+files_read_etc_runtime_files(mnemosyne_t)
