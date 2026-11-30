@@ -19,8 +19,9 @@ gen_require(`
 
 # Chromium's shared-memory buffers (/dev/shm/.org.chromium.Chromium.*) get
 # their own type rather than landing as generic tmpfs_t, same as chromium_t
-# does with chromium_tmpfs_t. The embedder (browser process) creates them too;
-# see local_qtwebengine_embed.
+# does with chromium_tmpfs_t. Only qtwebengine_t's own files are relabeled:
+# a transition on the embedder would also catch its wayland-shm memfds, which
+# the compositor (staff_wm_t) must be able to map.
 type qtwebengine_tmpfs_t;
 userdom_user_tmpfs_file(qtwebengine_tmpfs_t)
 fs_tmpfs_filetrans(qtwebengine_t, qtwebengine_tmpfs_t, file)
