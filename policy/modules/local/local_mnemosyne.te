@@ -54,6 +54,13 @@ xserver_rw_mesa_shader_cache(mnemosyne_t)
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(mnemosyne_t)
 
+# Qt platform theme reads color-scheme/appearance settings from the portal.
+local_xdg_desktop_portal_dbus_chat(mnemosyne_t)
+
+# Wayland clipboard: on copy, plasmashell (clipboard history) hands Mnemosyne
+# the write end of a pipe it created; receiving/using that fd needs fd:use.
+local_plasmashell_use_fifo(mnemosyne_t)
+
 gen_require(`
 	type chromium_xdg_config_t;
 	type etc_t;
