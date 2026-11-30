@@ -164,6 +164,10 @@ low_mem_mon_dbus_chat(staff_t)
 mnemosyne_role(staff_application_exec_domain, staff_r)
 qtwebengine_role(mnemosyne_t, staff_r)
 local_mnemosyne_role(staff)
+# The renderer inherits the embedder's journal stdout/stderr stream socket
+# (owned by the user systemd instance) across exec; fstat()s it too.
+local_systemd_inherit_user_service(staff, qtwebengine_t)
+allow qtwebengine_t staff_systemd_t:unix_stream_socket getattr;
 
 local_mozilla_role(staff)
 
