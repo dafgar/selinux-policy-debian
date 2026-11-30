@@ -20,10 +20,11 @@ local_qtwebengine_embed(mnemosyne_t)
 ## <desc>
 ## <p>
 ## Allow Mnemosyne to make its stack/heap memory executable, needed for
-## its embedded QtWebEngine sandbox setup.
+## its embedded QtWebEngine sandbox setup and JIT. Defaults to true: the
+## in-process QtWebEngine and Qt Quick fail to start without it.
 ## </p>
 ## </desc>
-gen_tunable(mnemosyne_execmem, false)
+gen_tunable(mnemosyne_execmem, true)
 
 tunable_policy(`mnemosyne_execmem',`
 	allow mnemosyne_t self:process execmem;
@@ -53,6 +54,9 @@ gen_require(`
 	type chromium_xdg_config_t;
 	type mozilla_home_t;
 	type systemd_machined_runtime_t;
+	type user_home_t;
+	type xdg_config_t;
+	type xkb_var_lib_t;
 ')
 
 # Own cache: Qt shader pipeline cache (~/.cache/Mnemosyne/qtpipelinecache).
@@ -147,3 +151,27 @@ tunable_policy(`mnemosyne_network',`
 	dontaudit mnemosyne_t cert_t:dir { getattr search };
 	dontaudit mnemosyne_t cert_t:file { getattr open read };
 ')
+
+# In-process GPU rendering (Qt Quick/OpenGL and the Chromium GPU thread, plus
+# the kdialog helper run in this domain): DRM nodes and udmabuf, as
+# chromium_t, evince_t and gimp_t get.
+dev_rw_dri(mnemosyne_t)
+dev_rw_dma_dev(mnemosyne_t)
+
+# statfs() on the root filesystem (Qt/Python storage queries).
+fs_getattr_xattr_fs(mnemosyne_t)
+
+# Fontconfig probes the legacy ~/.fontconfig path (pre-XDG-spec override
+# dir), plain user_home_t. Cosmetic only, same dontaudit other local modules
+# make for the identical probe.
+dontaudit mnemosyne_t user_home_t:dir search;
+
+# XKB keymap lookup, same read access chromium_t has.
+allow mnemosyne_t xkb_var_lib_t:dir { getattr read search };
+allow mnemosyne_t xkb_var_lib_t:file { getattr map open read };
+
+# KConfig writes its own Mnemosynerc back (via a save-file in ~/.config). The
+# generic xdg_config_t label cannot be limited to that one file, so this also
+# covers other KDE rc files in ~/.config (kwinrc, kcminputrc, ...); dirs are
+# not created or removed.
+manage_files_pattern(mnemosyne_t, xdg_config_t, xdg_config_t)

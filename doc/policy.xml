@@ -73822,11 +73822,12 @@ User role prefix that owns the session's Wayland socket.
 </summary>
 </param>
 </interface>
-<tunable name="mnemosyne_execmem" dftval="false">
+<tunable name="mnemosyne_execmem" dftval="true">
 <desc>
 <p>
 Allow Mnemosyne to make its stack/heap memory executable, needed for
-its embedded QtWebEngine sandbox setup.
+its embedded QtWebEngine sandbox setup and JIT. Defaults to true: the
+in-process QtWebEngine and Qt Quick fail to start without it.
 </p>
 </desc>
 </tunable>
