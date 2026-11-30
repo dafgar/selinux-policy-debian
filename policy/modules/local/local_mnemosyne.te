@@ -132,6 +132,7 @@ gen_require(`
 	type cert_t;
 	type http_port_t;
 	type net_conf_t;
+	type node_t;
 ')
 
 tunable_policy(`mnemosyne_network',`
@@ -149,12 +150,16 @@ tunable_policy(`mnemosyne_network',`
 	corenet_sendrecv_dns_client_packets(mnemosyne_t)
 	sysnet_read_config(mnemosyne_t)
 	corenet_tcp_connect_http_port(mnemosyne_t)
+	# Local loopback server (binds ::1); port bind and listen are added once
+	# the log shows them.
+	corenet_tcp_bind_generic_node(mnemosyne_t)
 	miscfiles_read_generic_certs(mnemosyne_t)
 ',`
 	dontaudit mnemosyne_t self:tcp_socket create_socket_perms;
 	dontaudit mnemosyne_t self:udp_socket create_socket_perms;
 	dontaudit mnemosyne_t self:netlink_route_socket { create_socket_perms nlmsg_read };
 	dontaudit mnemosyne_t http_port_t:tcp_socket name_connect;
+	dontaudit mnemosyne_t node_t:tcp_socket node_bind;
 	dontaudit mnemosyne_t net_conf_t:file { getattr open read };
 	dontaudit mnemosyne_t cert_t:dir { getattr search };
 	dontaudit mnemosyne_t cert_t:file { getattr open read };
