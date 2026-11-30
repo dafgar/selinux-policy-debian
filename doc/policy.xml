@@ -73830,6 +73830,14 @@ its embedded QtWebEngine sandbox setup.
 </p>
 </desc>
 </tunable>
+<tunable name="mnemosyne_network" dftval="false">
+<desc>
+<p>
+Allow Mnemosyne network access (DNS, HTTP/HTTPS, TLS certificate reads)
+from its embedded QtWebEngine network service.
+</p>
+</desc>
+</tunable>
 </module>
 <module name="local_mozilla" filename="policy/modules/local/local_mozilla.if">
 <summary>
