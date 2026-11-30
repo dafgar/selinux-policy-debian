@@ -10,6 +10,9 @@ role mnemosyne_roles types mnemosyne_t;
 type mnemosyne_xdg_cache_t;
 xdg_cache_content(mnemosyne_xdg_cache_t)
 
+type mnemosyne_tmp_t;
+files_tmp_file(mnemosyne_tmp_t)
+
 # Mnemosyne (a Python/PyQt flashcard app) embeds a QtWebEngine view for
 # card rendering, sandboxed via a user namespace; the sandboxed renderer
 # itself transitions into qtwebengine_t, wired from local_staff.te via
@@ -19,15 +22,16 @@ local_qtwebengine_embed(mnemosyne_t)
 
 ## <desc>
 ## <p>
-## Allow Mnemosyne to make its stack/heap memory executable, needed for
-## its embedded QtWebEngine sandbox setup and JIT. Defaults to true: the
-## in-process QtWebEngine and Qt Quick fail to start without it.
+## Allow Mnemosyne to make its stack/heap memory executable. Not needed
+## in practice: the embedded QtWebEngine and Qt Quick run without it.
 ## </p>
 ## </desc>
-gen_tunable(mnemosyne_execmem, true)
+gen_tunable(mnemosyne_execmem, false)
 
 tunable_policy(`mnemosyne_execmem',`
 	allow mnemosyne_t self:process execmem;
+',`
+	dontaudit mnemosyne_t self:process execmem;
 ')
 
 files_read_usr_files(mnemosyne_t)
@@ -52,7 +56,10 @@ local_atspi_dbus_chat(mnemosyne_t)
 
 gen_require(`
 	type chromium_xdg_config_t;
+	type etc_t;
+	type locale_t;
 	type mozilla_home_t;
+	type root_t;
 	type systemd_machined_runtime_t;
 	type user_home_t;
 	type xdg_config_t;
@@ -175,3 +182,18 @@ allow mnemosyne_t xkb_var_lib_t:file { getattr map open read };
 # covers other KDE rc files in ~/.config (kwinrc, kcminputrc, ...); dirs are
 # not created or removed.
 manage_files_pattern(mnemosyne_t, xdg_config_t, xdg_config_t)
+
+# Temp files (Python tempfile for TTS audio and similar): it probes /tmp,
+# /var/tmp and then the cwd with randomly named O_EXCL files, so the
+# transition is unnamed.
+manage_dirs_pattern(mnemosyne_t, mnemosyne_tmp_t, mnemosyne_tmp_t)
+manage_files_pattern(mnemosyne_t, mnemosyne_tmp_t, mnemosyne_tmp_t)
+manage_lnk_files_pattern(mnemosyne_t, mnemosyne_tmp_t, mnemosyne_tmp_t)
+files_tmp_filetrans(mnemosyne_t, mnemosyne_tmp_t, { dir file })
+# Python tempfile and random seed.
+dev_read_urand(mnemosyne_t)
+
+# Qt/Chromium file watchers on /, /etc and the timezone dir, and the sandbox
+# ptrace capability probe: not needed.
+dontaudit mnemosyne_t { etc_t locale_t root_t }:dir watch;
+dontaudit mnemosyne_t self:cap_userns sys_ptrace;
