@@ -7,6 +7,9 @@ type mnemosyne_exec_t;
 userdom_user_application_domain(mnemosyne_t, mnemosyne_exec_t)
 role mnemosyne_roles types mnemosyne_t;
 
+type mnemosyne_xdg_cache_t;
+xdg_cache_content(mnemosyne_xdg_cache_t)
+
 # Mnemosyne (a Python/PyQt flashcard app) embeds a QtWebEngine view for
 # card rendering, sandboxed via a user namespace; the sandboxed renderer
 # itself transitions into qtwebengine_t, wired from local_staff.te via
@@ -45,3 +48,58 @@ xserver_rw_mesa_shader_cache(mnemosyne_t)
 
 # Accessibility bus address lookup (behind atspi_allow_clients).
 local_atspi_dbus_chat(mnemosyne_t)
+
+gen_require(`
+	type chromium_xdg_config_t;
+	type mozilla_home_t;
+	type systemd_machined_runtime_t;
+')
+
+# Own cache: Qt shader pipeline cache (~/.cache/Mnemosyne/qtpipelinecache).
+manage_dirs_pattern(mnemosyne_t, mnemosyne_xdg_cache_t, mnemosyne_xdg_cache_t)
+manage_files_pattern(mnemosyne_t, mnemosyne_xdg_cache_t, mnemosyne_xdg_cache_t)
+manage_lnk_files_pattern(mnemosyne_t, mnemosyne_xdg_cache_t, mnemosyne_xdg_cache_t)
+xdg_cache_filetrans(mnemosyne_t, mnemosyne_xdg_cache_t, dir, "Mnemosyne")
+# Fontconfig keeps its cache in ~/.cache/fontconfig, which is generic
+# xdg_cache_t (same call local_evince.te makes for the shared cache).
+xdg_manage_cache(mnemosyne_t)
+
+# The embedded Chromium engine creates its shared-memory buffers
+# (/dev/shm/.org.chromium.Chromium.*) as generic tmpfs_t and hands the fds to
+# the renderer (see qtwebengine_t). They cannot get a distinct label without
+# also catching wayland-shm memfds, which the compositor must be able to map.
+fs_manage_tmpfs_files(mnemosyne_t)
+fs_getattr_tmpfs(mnemosyne_t)
+allow mnemosyne_t tmpfs_t:file map;
+
+# Wayland keymap and dmabuf-feedback tables the compositor hands out as
+# memfds.
+wm_map_tmpfs_files(mnemosyne_t)
+wm_rw_tmpfs_files(mnemosyne_t)
+
+# The launcher script re-execs through the Python interpreter, and Python
+# reads its site config from /etc.
+corecmd_exec_bin(mnemosyne_t)
+files_read_etc_files(mnemosyne_t)
+
+# Chromium sandbox/zygote setup done by the embedding process itself.
+allow mnemosyne_t self:process { getcap setcap getsched setsched };
+allow mnemosyne_t self:fifo_file rw_fifo_file_perms;
+allow mnemosyne_t self:file { getattr open read };
+
+# Widevine DRM probing into Chromium/Firefox profile dirs: not needed.
+dontaudit mnemosyne_t chromium_xdg_config_t:dir { getattr search open read };
+dontaudit mnemosyne_t chromium_xdg_config_t:file { getattr open read };
+dontaudit mnemosyne_t mozilla_home_t:dir { getattr search open read };
+
+# Baseline platform probing (CPU, inotify and overcommit limits, boot id,
+# core_pattern, cgroup/runtime dirs), same set the Chromium browser reads.
+kernel_read_system_state(mnemosyne_t)
+kernel_read_kernel_sysctls(mnemosyne_t)
+kernel_read_fs_sysctls(mnemosyne_t)
+kernel_read_vm_overcommit_sysctl(mnemosyne_t)
+dev_read_sysfs(mnemosyne_t)
+fs_search_cgroup_dirs(mnemosyne_t)
+init_search_runtime(mnemosyne_t)
+files_search_var_lib(mnemosyne_t)
+allow mnemosyne_t systemd_machined_runtime_t:dir search;

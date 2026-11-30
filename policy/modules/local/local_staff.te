@@ -168,6 +168,10 @@ local_mnemosyne_role(staff)
 # (owned by the user systemd instance) across exec; fstat()s it too.
 local_systemd_inherit_user_service(staff, qtwebengine_t)
 allow qtwebengine_t staff_systemd_t:unix_stream_socket getattr;
+# Mnemosyne itself holds the same journal stdout stream socket and also
+# fstat()s and ioctl()s it.
+local_systemd_inherit_user_service(staff, mnemosyne_t)
+allow mnemosyne_t staff_systemd_t:unix_stream_socket { getattr ioctl };
 
 local_mozilla_role(staff)
 

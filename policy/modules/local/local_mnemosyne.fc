@@ -5,3 +5,4 @@
 # the mnemosyne package is not installed on this build host, so this is the
 # conventional Debian packaging location, not a confirmed one.
 /usr/bin/mnemosyne		--	gen_context(system_u:object_r:mnemosyne_exec_t,s0)
+HOME_DIR/\.cache/Mnemosyne(/.*)?	gen_context(system_u:object_r:mnemosyne_xdg_cache_t,s0)
