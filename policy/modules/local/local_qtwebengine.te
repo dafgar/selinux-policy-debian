@@ -14,6 +14,7 @@ local_kde_read_config_files(qtwebengine_t)
 gen_require(`
 	type chromium_xdg_config_t;
 	type mozilla_home_t;
+	type tmpfs_t;
 	type xdg_config_t;
 ')
 
@@ -28,6 +29,13 @@ fs_tmpfs_filetrans(qtwebengine_t, qtwebengine_tmpfs_t, file)
 manage_files_pattern(qtwebengine_t, qtwebengine_tmpfs_t, qtwebengine_tmpfs_t)
 allow qtwebengine_t qtwebengine_tmpfs_t:file map;
 fs_getattr_tmpfs(qtwebengine_t)
+
+# The embedder (browser process) creates the Chromium shm buffers
+# (/dev/shm/.org.chromium.Chromium.*) as generic tmpfs_t and hands the fds to
+# the renderer. They cannot be given a distinct label without also catching
+# the embedder's wayland-shm memfds, so the renderer gets rw+map on tmpfs_t.
+fs_rw_tmpfs_files(qtwebengine_t)
+allow qtwebengine_t tmpfs_t:file map;
 
 # Chromium zygote sandbox setup inside the renderer: own user namespace,
 # chroot/admin within it, capability drop, rlimits.
