@@ -72432,6 +72432,17 @@ Role allowed access to the GIMP domain.
 </summary>
 </param>
 </interface>
+<interface name="local_gimp_dbus_chat" lineno="47">
+<summary>
+Allow GIMP to exchange D-Bus messages with a peer domain
+(e.g. method calls and replies with the interactive session domain).
+</summary>
+<param name="peer_domain">
+<summary>
+Domain to exchange messages with.
+</summary>
+</param>
+</interface>
 <tunable name="gimp_execmem" dftval="false">
 <desc>
 <p>

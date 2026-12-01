@@ -100,6 +100,7 @@ gen_require(`
 allow staff_t user_home_content_type:dir getattr;
 
 gimp_role(staff_application_exec_domain, staff_r)
+local_gimp_dbus_chat(staff_t)
 
 local_git_search_user_paths(staff)
 local_git_use_urandom(staff)

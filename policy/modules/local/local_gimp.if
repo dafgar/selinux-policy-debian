@@ -32,3 +32,24 @@ interface(`gimp_role',`
 
 	allow gimp_t $1:process sigchld;
 ')
+
+########################################
+## <summary>
+##	Allow GIMP to exchange D-Bus messages with a peer domain
+##	(e.g. method calls and replies with the interactive session domain).
+## </summary>
+## <param name="peer_domain">
+##	<summary>
+##	Domain to exchange messages with.
+##	</summary>
+## </param>
+#
+interface(`local_gimp_dbus_chat',`
+	gen_require(`
+		type gimp_t;
+		class dbus send_msg;
+	')
+
+	allow gimp_t $1:dbus send_msg;
+	allow $1 gimp_t:dbus send_msg;
+')
